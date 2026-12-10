@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Movie List - Recently Watched &amp; Up Next</title>
+
+  <!-- Tailwind CSS CDN for responsive grid & layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- =====================================================================
+       PERSONAL MOVIE LIST THEME
+       - Black background with red accents
+       - Marquee-inspired header and centered navigation
+       ===================================================================== -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      background-color: #09090b;
+      color: #f2f2f4;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    #header {
+      background-color: #332b1c;
+    }
+
+    .marquee-lights {
+      height: 26px;
+      background-color: #4a3b1f;
+      background-image: radial-gradient(circle at center, #fff7d6 0 4.5px, #e9cf86 5.5px, rgba(0, 0, 0, 0) 7px);
+      background-size: 24px 26px;
+      background-repeat: repeat-x;
+      background-position: 6px center;
+      border-top: 3px solid #8b7a4a;
+      border-bottom: 3px solid #8b7a4a;
+    }
+
+    .site-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 16px 18px;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+      background-color: #f8e7b8;
+      background-image:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%),
+        repeating-linear-gradient(90deg, rgba(160, 130, 60, 0.18) 0 1px, transparent 1px 80px),
+        repeating-linear-gradient(0deg, rgba(160, 130, 60, 0.18) 0 1px, transparent 1px 28px);
+    }
+
+    .brand-title {
+      color: #050505;
+      font-family: 'Arial Black', Arial, Helvetica, sans-serif;
+      font-size: clamp(30px, 6vw, 50px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      text-shadow: 3px 3px 0 #b9a770;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 36px;
+    }
+
+    .nav-btn {
+      color: #111111;
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: #b00000;
+    }
+
+    .template-credit {
+      background-color: #09090b;
+      color: #b9b9c1;
+      overflow-wrap: anywhere;
+    }
+
+    .template-credit a {
+      color: #ff4a56;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .template-credit a:hover {
+      color: #ffffff;
+    }
+
+    .custom-hero-spotlight {
+      background: linear-gradient(135deg, #1d1d21 0%, #111113 78%);
+      border: 1px solid #36363b;
+      border-left: 5px solid #e31b2b;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .custom-hero-spotlight h1,
+    .custom-hero-spotlight h2 {
+      color: #ffffff;
+    }
+
+    .custom-hero-spotlight p {
+      color: #c4c4ca;
+    }
+
+    .custom-hero-spotlight p:first-child {
+      color: #ff4a56;
+    }
+
+    .section-heading {
+      border-left: 4px solid #e31b2b;
+      color: #f4f4f5;
+      padding-left: 14px;
+    }
+
+    .section-heading span {
+      color: #aaaab2;
+    }
+
+    .movie-card {
+      background-color: #171719;
+      border: 1px solid #343438;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .movie-card:hover {
+      border-color: #e31b2b;
+      box-shadow: 0 12px 26px rgba(227, 27, 43, 0.18);
+      transform: translateY(-4px);
+    }
+
+    .movie-card img {
+      transition: transform 0.4s ease;
+    }
+
+    .movie-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .movie-card h3,
+    .movie-card .text-white {
+      color: #f4f4f5;
+    }
+
+    .movie-card p {
+      color: #b9b9c1;
+    }
+
+    .movie-card span {
+      background-color: #3a1116;
+      color: #ff747e;
+    }
+
+    .calc-btn {
+      background-color: #c91625;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .calc-btn:hover {
+      background-color: #e31b2b;
+      transform: scale(1.03);
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #footer {
+      background-color: #111113;
+      border-top: 1px solid #451116;
+      color: #b9b9c1;
+    }
+
+    @media (max-width: 640px) {
+      .site-header-inner {
+        padding: 18px 16px;
+      }
+
+      .site-nav {
+        gap: 8px 18px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- =====================================================================
+       WELCOME POP-UP MODAL (Triggers ONLY on Home Page Initial Load)
+       ===================================================================== -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
+    <div class="custom-hero-spotlight max-w-md w-full p-6 sm:p-8 text-center">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#c91625] text-white text-xl font-bold mb-4">
+        &#127916;
+      </div>
+      <h2 id="welcomeModalTitle" class="text-2xl font-extrabold text-white mb-3">
+        Welcome to My Movie List
+      </h2>
+      <p class="text-[#c4c4ca] text-sm sm:text-base mb-6">
+        Keep track of movies you've recently watched and the ones you want to see next.
+      </p>
+      <button id="closeWelcomeBtn" type="button" class="calc-btn w-full py-3 px-6 rounded-lg text-white font-bold text-sm sm:text-base cursor-pointer">
+        Explore Movies
+      </button>
+    </div>
+  </div>
+  <!-- =====================================================================
+       HEADER & MOVIE LIST NAVIGATION
+       ===================================================================== -->
+  <header id="header">
+    <div class="marquee-lights" aria-hidden="true"></div>
+    <div class="site-header-inner">
+      <button type="button" onclick="switchPage('home')" class="brand-title">My Movie List</button>
+
+      <nav aria-label="Main Navigation">
+        <ul id="navigation" class="site-nav">
+          <li><button type="button" data-page="home" onclick="switchPage('home')" class="nav-btn active cursor-pointer">My List</button></li>
+          <li><button type="button" data-page="popular" onclick="switchPage('popular')" class="nav-btn cursor-pointer">Favorites</button></li>
+          <li><button type="button" data-page="action" onclick="switchPage('action')" class="nav-btn cursor-pointer">Action &amp; Sci-Fi</button></li>
+          <li><button type="button" data-page="animated" onclick="switchPage('animated')" class="nav-btn cursor-pointer">Animation</button></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="marquee-lights" aria-hidden="true"></div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+       ===================================================================== -->
+  <main id="body" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ===================================================================
+         PAGE 1: MY LIST (Recently Watched & Up Next)
+         =================================================================== -->
+    <section id="page-home" class="page-view active space-y-10">
+
+      <p class="template-credit text-center text-xs sm:text-sm px-4 py-3">
+        Template website:
+        <a href="https://freewebsitetemplates.com/preview/cinematheaterwebsitetemplate/index.html" target="_blank" rel="noopener">https://freewebsitetemplates.com/preview/cinematheaterwebsitetemplate/index.html</a>
+      </p>
+
+      <div class="custom-hero-spotlight p-6 sm:p-8">
+        <p class="text-sm font-bold uppercase tracking-widest text-[#ff4a56] mb-2">My personal collection</p>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-3">
+          Movies I've watched &amp; want to watch
+        </h1>
+        <p class="text-[#c4c4ca] text-sm sm:text-base max-w-3xl">
+          A personal collection of recent watches, favorite genres, and movies on my watchlist.
+        </p>
+      </div>
+
+      <!-- Recently Watched -->
+      <div>
+        <h2 class="section-heading text-xl sm:text-2xl font-extrabold text-white mb-5">
+          Recently Watched <span class="text-[#697184] text-sm font-normal ml-2">Movies from my recent list</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- 1. Dune: Part Two -->
+          <article class="movie-card flex flex-col">
+            <div class="h-80 overflow-hidden bg-black">
+              <img src="img/dune2.jpg.jpg"
+                   alt="Dune: Part Two Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Dune%3A+Part+Two';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 flex flex-col flex-grow">
+              <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+              <h3 class="text-lg font-bold text-white mb-1">Dune: Part Two</h3>
+              <p class="text-xs mb-3">Sci-Fi / Adventure | 2h 46m</p>
+              <p class="text-sm text-[#cfd5e2] mt-auto">
+                Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.
+              </p>
+            </div>
+          </article>
+
+          <!-- 2. Avengers: Infinity War -->
+          <article class="movie-card flex flex-col">
+            <div class="h-80 overflow-hidden bg-black">
+              <img src="img/avenger.jpg.jpg"
+                   alt="Avengers: Infinity War Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/e50914?text=Avengers%3A+Infinity+War';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 flex flex-col flex-grow">
+              <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+              <h3 class="text-lg font-bold text-white mb-1">Avengers: Infinity War</h3>
+              <p class="text-xs mb-3">Action / Sci-Fi | 2h 29m</p>
+              <p class="text-sm text-[#cfd5e2] mt-auto">
+                The Avengers and their allies must risk everything in an attempt to defeat the powerful Thanos before his blitz of devastation.
+              </p>
+            </div>
+          </article>
+
+          <!-- 3. Ready Player One -->
+          <article class="movie-card flex flex-col">
+            <div class="h-80 overflow-hidden bg-black">
+              <img src="img/player1.jpg"
+                   alt="Ready Player One Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/38bdf8?text=Ready+Player+One';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 flex flex-col flex-grow">
+              <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+              <h3 class="text-lg font-bold text-white mb-1">Ready Player One</h3>
+              <p class="text-xs mb-3">Action / Sci-Fi | 2h 20m</p>
+              <p class="text-sm text-[#cfd5e2] mt-auto">
+                In a virtual reality universe called the OASIS, a young gamer competes in a high-stakes treasure hunt for total control of the digital world.
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. Spirited Away -->
+          <article class="movie-card flex flex-col">
+            <div class="h-80 overflow-hidden bg-black">
+              <img src="img/sp.jpg"
+                   alt="Spirited Away Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Spirited+Away';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 flex flex-col flex-grow">
+              <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+              <h3 class="text-lg font-bold text-white mb-1">Spirited Away</h3>
+              <p class="text-xs mb-3">Animated / Fantasy | 2h 05m</p>
+              <p class="text-sm text-[#cfd5e2] mt-auto">
+                During her family's move to the suburbs, a sullen 10-year-old girl wanders into a spirit world ruled by gods, witches, and monsters.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Up Next (Upcoming Movies) -->
+      <div>
+        <h2 class="section-heading text-xl sm:text-2xl font-extrabold text-white mb-5">
+          Up Next <span class="text-[#697184] text-sm font-normal ml-2">Movies on my watchlist</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Upcoming 1: Avengers: Doomsday -->
+          <article class="movie-card flex flex-col sm:flex-row">
+            <div class="sm:w-48 h-72 sm:h-auto shrink-0 overflow-hidden bg-black">
+              <img src="img/DD.jpg"
+                   alt="Avengers: Doomsday Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/22c55e?text=Avengers%3A+Doomsday';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 flex flex-col justify-center">
+              <span class="self-start text-xs font-extrabold px-2.5 py-0.5 rounded mb-2">
+                UP NEXT · DEC 18, 2026
+              </span>
+              <h3 class="text-xl font-bold text-white mb-1">Avengers: Doomsday</h3>
+              <p class="text-xs mb-3">Action / Superhero | On my watchlist</p>
+              <p class="text-sm text-[#cfd5e2]">
+                Earth's mightiest heroes face their greatest threat yet as Doctor Doom emerges with a multiverse-altering master plan.
+              </p>
+            </div>
+          </article>
+
+          <!-- Upcoming 2: Nausicaä of the Valley of the Wind -->
+          <article class="movie-card flex flex-col sm:flex-row">
+            <div class="sm:w-48 h-72 sm:h-auto shrink-0 overflow-hidden bg-black">
+              <img src="img/NV.jpg"
+                   alt="Nausicaä of the Valley of the Wind Poster"
+                   onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/60a5fa?text=Nausicaa';"
+                   class="w-full h-full object-cover" />
+            </div>
+            <div class="p-5 flex flex-col justify-center">
+              <span class="self-start text-xs font-extrabold px-2.5 py-0.5 rounded mb-2">
+                UP NEXT · JAN 15, 2027
+              </span>
+              <h3 class="text-xl font-bold text-white mb-1">Nausicaä of the Valley of the Wind</h3>
+              <p class="text-xs mb-3">Animated / Adventure | On my watchlist</p>
+              <p class="text-sm text-[#cfd5e2]">
+                Warrior and pacifist Princess Nausicaä struggles to prevent two warring nations from destroying themselves and their dying planet.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 2: POPULAR MOVIES
+         =================================================================== -->
+    <section id="page-popular" class="page-view space-y-6">
+      <h2 class="section-heading text-2xl sm:text-3xl font-extrabold text-white">
+        Favorites in My Collection <span class="text-[#697184] text-sm font-normal ml-2">Movies I love</span>
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- #1 Trending: Dune: Part Two -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/dune2.jpg.jpg"
+                 alt="Dune: Part Two Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Dune%3A+Part+Two';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">#1 TRENDING</span>
+            <h3 class="text-lg font-bold text-white mb-1">Dune: Part Two</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">Rating: 8.8/10 | Sci-Fi / Drama | 2h 46m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Celebrated for its monumental cinematography, immersive sound design, and gripping desert warfare.
+            </p>
+          </div>
+        </article>
+
+        <!-- #2 Audience Pick: Spirited Away -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/sp.jpg"
+                 alt="Spirited Away Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Spirited+Away';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">#2 AUDIENCE PICK</span>
+            <h3 class="text-lg font-bold text-white mb-1">Spirited Away</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">Rating: 8.6/10 | Animated / Fantasy | 2h 05m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Academy Award-winning masterpiece following Chihiro's unforgettable journey through a magical bathhouse of spirits.
+            </p>
+          </div>
+        </article>
+
+        <!-- #3 Favorite: Avengers: Infinity War -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/avenger.jpg.jpg"
+                 alt="Avengers: Infinity War Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/e50914?text=Avengers%3A+Infinity+War';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">#3 IN MY FAVORITES</span>
+            <h3 class="text-lg font-bold text-white mb-1">Avengers: Infinity War</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">Rating: 8.4/10 | Action / Sci-Fi | 2h 29m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              One of my favorite superhero stories, with a huge ensemble and an unforgettable ending.
+            </p>
+          </div>
+        </article>
+
+        <!-- #4 Classic Favorite: My Neighbor Totoro -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/MY.jpg"
+                 alt="My Neighbor Totoro Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=My+Neighbor+Totoro';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">#4 CLASSIC FAVORITE</span>
+            <h3 class="text-lg font-bold text-white mb-1">My Neighbor Totoro</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">Rating: 8.1/10 | Animated / Family | 1h 26m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Two young sisters move to the Japanese countryside and befriend gentle forest spirits, including the giant Totoro.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 3: ACTION MOVIES
+         =================================================================== -->
+    <section id="page-action" class="page-view space-y-6">
+      <h2 class="section-heading text-2xl sm:text-3xl font-extrabold text-white">
+        My Action &amp; Sci-Fi Picks <span class="text-[#697184] text-sm font-normal ml-2">From my collection</span>
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 1. Avengers: Infinity War -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/avenger.jpg.jpg"
+                 alt="Avengers: Infinity War Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/e50914?text=Avengers%3A+Infinity+War';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+            <h3 class="text-lg font-bold text-white mb-1">Avengers: Infinity War</h3>
+            <p class="text-xs mb-3">Action / Sci-Fi | 2h 29m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Iron Man, Thor, the Hulk, and the Guardians of the Galaxy unite to stop Thanos from collecting all six Infinity Stones.
+            </p>
+          </div>
+        </article>
+
+        <!-- 2. Avengers: Doomsday -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/DD.jpg"
+                 alt="Avengers: Doomsday Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/22c55e?text=Avengers%3A+Doomsday';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-extrabold px-2.5 py-0.5 rounded mb-2">ON MY WATCHLIST</span>
+            <h3 class="text-lg font-bold text-white mb-1">Avengers: Doomsday</h3>
+            <p class="text-xs mb-3">Action / Superhero | Up next Dec 18, 2026</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Doctor Doom steps out of the shadows, forcing fractured heroes to reunite against an unstoppable cosmic threat.
+            </p>
+          </div>
+        </article>
+
+        <!-- 3. Dune: Part Two -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/dune2.jpg.jpg"
+                 alt="Dune: Part Two Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Dune%3A+Part+Two';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">EPIC SCI-FI</span>
+            <h3 class="text-lg font-bold text-white mb-1">Dune: Part Two</h3>
+            <p class="text-xs mb-3">Sci-Fi / Adventure | 2h 46m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Massive sandworm battles and tactical desert ambushes drive Paul Atreides' rise on the spice planet Arrakis.
+            </p>
+          </div>
+        </article>
+
+        <!-- 4. Ready Player One -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/player1.jpg"
+                 alt="Ready Player One Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/38bdf8?text=Ready+Player+One';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start bg-[#e50914] text-white text-xs font-bold px-2.5 py-0.5 rounded mb-2">CYBER ACTION</span>
+            <h3 class="text-lg font-bold text-white mb-1">Ready Player One</h3>
+            <p class="text-xs mb-3">Action / Sci-Fi | 2h 20m</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              High-speed races and pop-culture mechs clash inside the OASIS as Wade Watts fights a ruthless corporate army.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PAGE 4: ANIMATED MOVIES
+         =================================================================== -->
+    <section id="page-animated" class="page-view space-y-6">
+      <h2 class="section-heading text-2xl sm:text-3xl font-extrabold text-white">
+        My Animated Picks <span class="text-[#697184] text-sm font-normal ml-2">Studio Ghibli &amp; more</span>
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 1. Spirited Away -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/sp.jpg"
+                 alt="Spirited Away Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=Spirited+Away';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">RECENTLY WATCHED</span>
+            <h3 class="text-lg font-bold text-white mb-1">Spirited Away</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">PG | 2h 05m | Directed by Hayao Miyazaki</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Chihiro must work in Yubaba's mystical bathhouse to free herself and her parents from an ancient spell.
+            </p>
+          </div>
+        </article>
+
+        <!-- 2. My Neighbor Totoro -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/MY.jpg"
+                 alt="My Neighbor Totoro Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/f5c518?text=My+Neighbor+Totoro';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">FAVORITE</span>
+            <h3 class="text-lg font-bold text-white mb-1">My Neighbor Totoro</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">G | 1h 26m | Directed by Hayao Miyazaki</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Satsuki and Mei discover magical woodland creatures and ride the Catbus through the moonlit countryside.
+            </p>
+          </div>
+        </article>
+
+        <!-- 3. Laputa: Castle in the Sky -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/laputa.jpg"
+                 alt="Laputa: Castle in the Sky Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/38bdf8?text=Laputa%3A+Castle+in+the+Sky';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-bold px-2.5 py-0.5 rounded mb-2">FAVORITE</span>
+            <h3 class="text-lg font-bold text-white mb-1">Laputa: Castle in the Sky</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">PG | 2h 05m | Directed by Hayao Miyazaki</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              A young boy and a girl with a glowing crystal amulet race against sky pirates and agents to find a floating island.
+            </p>
+          </div>
+        </article>
+
+        <!-- 4. Nausicaä of the Valley of the Wind -->
+        <article class="movie-card flex flex-col">
+          <div class="h-80 overflow-hidden bg-black">
+            <img src="img/NV.jpg"
+                 alt="Nausicaä of the Valley of the Wind Poster"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x600/141821/60a5fa?text=Nausicaa';"
+                 class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 flex flex-col flex-grow">
+            <span class="self-start text-xs font-extrabold px-2.5 py-0.5 rounded mb-2">ON MY WATCHLIST</span>
+            <h3 class="text-lg font-bold text-white mb-1">Nausicaä of the Valley of the Wind</h3>
+            <p class="text-xs text-[#9aa4b8] mb-3">PG | 1h 57m | Directed by Hayao Miyazaki</p>
+            <p class="text-sm text-[#cfd5e2] mt-auto">
+              Princess Nausicaä explores the Toxic Jungle to uncover the secret of coexistence between humanity and nature.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       RULE B: FOOTER ON EVERY PAGE
+       ===================================================================== -->
+  <footer id="footer" class="mt-10 py-6 px-4 text-center text-white text-sm sm:text-base font-bold">
+    <p>Student ID: 26224509 | Name: BHUIYAN MD HASIBUL ISLAM</p>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT: Welcome Modal (Home Only) & Page Tabs
+       ===================================================================== -->
+  <script>
+    /**
+     * 1. Welcome Pop-up on Initial Home Page Load
+     */
+    window.addEventListener("load", function () {
+      const welcomeModal = document.getElementById("welcomeModal");
+      const closeBtn = document.getElementById("closeWelcomeBtn");
+
+      if (welcomeModal) {
+        welcomeModal.classList.remove("hidden");
+        welcomeModal.classList.add("flex");
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+          welcomeModal.classList.add("hidden");
+          welcomeModal.classList.remove("flex");
+        });
+      }
+    });
+
+    /**
+     * 2. Switch Between Home, Popular, Action, and Animated Views
+     */
+    function switchPage(pageName) {
+      const views = document.querySelectorAll(".page-view");
+      views.forEach(function (view) {
+        view.classList.remove("active");
+      });
+
+      const activeView = document.getElementById("page-" + pageName);
+      if (activeView) {
+        activeView.classList.add("active");
+      }
+
+      const navButtons = document.querySelectorAll(".nav-btn");
+      navButtons.forEach(function (btn) {
+        if (btn.getAttribute("data-page") === pageName) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
