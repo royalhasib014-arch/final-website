@@ -191,6 +191,18 @@
       transform: scale(1.03);
     }
 
+    #watchlistMovieTitle {
+      background-color: #09090b;
+      border: 1px solid #4a4a50;
+      color: #ffffff;
+    }
+
+    #watchlistMovieTitle:focus {
+      border-color: #ff4a56;
+      outline: 2px solid rgba(227, 27, 43, 0.3);
+      outline-offset: 1px;
+    }
+
     .page-view {
       display: none;
       animation: fadeIn 0.3s ease;
@@ -287,6 +299,23 @@
         </p>
       </div>
 
+      <form id="watchlistForm" class="custom-hero-spotlight p-5 sm:p-6">
+        <h2 class="text-xl font-extrabold text-white mb-2">Add a movie to my watchlist</h2>
+        <p class="text-sm text-[#c4c4ca] mb-4">Enter a title and add it to the Up Next list.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="watchlistMovieTitle" class="block text-sm font-bold text-white mb-1.5">Movie title</label>
+            <input id="watchlistMovieTitle" name="movieTitle" type="text" maxlength="80" required
+                   placeholder="e.g. My next movie"
+                   class="w-full rounded-md px-3 py-2.5 focus:outline-none" />
+          </div>
+          <button type="submit" class="calc-btn py-2.5 px-5 rounded-md text-white font-bold text-sm cursor-pointer">
+            Add to Up Next
+          </button>
+        </div>
+        <p id="watchlistMessage" class="mt-3 text-sm text-[#c4c4ca]" aria-live="polite">Your added movies will appear below.</p>
+      </form>
+
       <!-- Recently Watched -->
       <div>
         <h2 class="section-heading text-xl sm:text-2xl font-extrabold text-white mb-5">
@@ -374,7 +403,7 @@
           Up Next <span class="text-[#697184] text-sm font-normal ml-2">Movies on my watchlist</span>
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="upcomingMovies" class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Upcoming 1: Avengers: Doomsday -->
           <article class="movie-card flex flex-col sm:flex-row">
             <div class="sm:w-48 h-72 sm:h-auto shrink-0 overflow-hidden bg-black">
@@ -724,6 +753,54 @@
       });
 
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("watchlistForm").addEventListener("submit", addMovieToWatchlist);
+
+    function addMovieToWatchlist(event) {
+      event.preventDefault();
+
+      const titleInput = document.getElementById("watchlistMovieTitle");
+      const title = titleInput.value.trim();
+      const message = document.getElementById("watchlistMessage");
+      const upcomingMovies = document.getElementById("upcomingMovies");
+
+      if (!title) {
+        message.textContent = "Please enter a movie title.";
+        titleInput.focus();
+        return;
+      }
+
+      const titleExists = Array.from(upcomingMovies.querySelectorAll("h3")).some(function (heading) {
+        return heading.textContent.trim().toLowerCase() === title.toLowerCase();
+      });
+
+      if (titleExists) {
+        message.textContent = "That movie is already on your Up Next list.";
+        titleInput.focus();
+        return;
+      }
+
+      const movieCard = document.createElement("article");
+      movieCard.className = "movie-card flex flex-col justify-center p-5";
+
+      const badge = document.createElement("span");
+      badge.className = "self-start text-xs font-extrabold px-2.5 py-0.5 rounded mb-2";
+      badge.textContent = "ON MY WATCHLIST";
+
+      const heading = document.createElement("h3");
+      heading.className = "text-xl font-bold text-white mb-1";
+      heading.textContent = title;
+
+      const note = document.createElement("p");
+      note.className = "text-sm";
+      note.textContent = "Added to my personal watchlist.";
+
+      movieCard.append(badge, heading, note);
+      upcomingMovies.prepend(movieCard);
+      message.textContent = '"' + title + '" was added to Up Next.';
+      titleInput.value = "";
+      titleInput.focus();
     }
   </script>
 </body>
